@@ -1,0 +1,193 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.136
+Hãy thử đặt mình vào một buổi chiều bình thường.
+
+2
+00:00:02.836 --> 00:00:10.661
+Điện thoại của bạn rung lên, hoặc trưởng bộ phận gọi bạn vào phòng, và nói một câu ngắn gọn: từ ngày mai, công ty không cần bạn tiếp tục làm việc nữa.
+
+3
+00:00:11.461 --> 00:00:14.166
+Không một thông báo trước. Không một văn bản giải thích rõ ràng.
+
+4
+00:00:15.066 --> 00:00:25.608
+Giữa cảm giác hụt hẫng và bối rối, điều đầu tiên hầu hết chúng ta làm là mở điện thoại lên, gõ vào thanh tìm kiếm một câu hỏi rất thật: Công ty cho tôi nghỉ việc đột ngột, không báo trước thì có đúng luật không?
+
+5
+00:00:26.308 --> 00:00:34.296
+Và rồi, chỉ trong vài giây, hàng chục kết quả hiện ra. Có bài viết nói công ty phải báo trước ít nhất ba mươi ngày. Có diễn đàn lại bảo bốn mươi lăm ngày.
+
+6
+00:00:34.996 --> 00:00:44.412
+Có nơi nhắc đến hợp đồng không xác định thời hạn, nơi khác lại nói đến thời gian thử việc, hay trường hợp sa thải. Mỗi trang trích một mảnh thông tin, có trang còn dẫn những nghị định đã cũ.
+
+7
+00:00:45.112 --> 00:00:52.739
+Người lao động ấy đọc hết trang này đến trang khác, nhưng càng đọc lại càng rối, không biết đâu mới thực sự là căn cứ pháp lý dành cho hoàn cảnh của mình.
+
+8
+00:00:54.039 --> 00:01:00.820
+Câu chuyện của người lao động ấy không hề cá biệt. Đó là khó khăn chung của rất nhiều người dân phổ thông và sinh viên mỗi khi cần tra cứu pháp luật.
+
+9
+00:01:01.520 --> 00:01:09.635
+Pháp luật Việt Nam được cấu trúc chặt chẽ theo từng bộ luật, luật, nghị định, thông tư; bên trong lại chia nhỏ thành từng Phần, Chương, Mục, Điều, Khoản, Điểm.
+
+10
+00:01:10.335 --> 00:01:19.460
+Để trả lời trọn vẹn một tình huống đời thường, người tra cứu hiếm khi chỉ đọc một dòng duy nhất. Họ phải tự tìm kiếm trên nhiều văn bản khác nhau, tự đối chiếu từng Điều, Khoản, Điểm.
+
+11
+00:01:20.160 --> 00:01:26.848
+Và rồi tự hỏi: liệu đoạn luật mình vừa đọc có còn hiệu lực hay không, và trích dẫn đó có thực sự chứng minh cho kết luận mình cần hay không?
+
+12
+00:01:27.648 --> 00:01:40.303
+Trong kỷ nguyên trí tuệ nhân tạo, nhiều người kỳ vọng một chatbot có thể trả lời ngay lập tức. Thế nhưng, với pháp luật, một câu trả lời trôi chảy nhưng sai số hiệu, nhầm điều khoản, hoặc tự suy diễn căn cứ không có thật còn nguy hiểm hơn cả việc không trả lời.
+
+13
+00:01:41.603 --> 00:01:46.131
+Chính từ trăn trở đó, nhóm chúng mình đã đặt ra một câu hỏi định hướng cho cả đồ án.
+
+14
+00:01:46.831 --> 00:02:00.600
+Liệu chúng ta có thể xây dựng một trợ lý tra cứu pháp luật, không chỉ biết trả lời câu hỏi, mà còn biết tự tìm kiếm căn cứ trong kho văn bản thật, đối chiếu nhiều văn bản cùng lúc, và quan trọng nhất là tự kiểm tra lại chính câu trả lời của mình trước khi gửi tới người dùng?
+
+15
+00:02:01.400 --> 00:02:07.704
+Đó là lý do dự án Trợ lý tra cứu pháp luật sử dụng RAG, Agent và cơ chế tự kiểm tra trích dẫn ra đời.
+
+16
+00:02:08.504 --> 00:02:21.972
+Mục tiêu của nhóm rất rõ ràng: giúp người dùng phổ thông và sinh viên tiếp cận thông tin pháp luật dễ hiểu, có nguồn rõ ràng và có thể kiểm tra tận gốc, đồng thời luôn giữ vững nguyên tắc: sản phẩm chỉ hỗ trợ tra cứu và tổng hợp, không thay thế tư vấn pháp lý chính thức.
+
+17
+00:02:23.272 --> 00:02:30.621
+Để một hệ thống trí tuệ nhân tạo hiểu đúng pháp luật, hành trình không bắt đầu từ câu trả lời, mà bắt đầu từ sự tôn trọng tuyệt đối đối với văn bản gốc.
+
+18
+00:02:31.321 --> 00:02:44.916
+Ở giai đoạn đầu tiên, dữ liệu pháp luật được thu thập, làm sạch và chuẩn hóa mã hóa tiếng Việt. Thay vì cắt nhỏ văn bản một cách máy móc theo số ký tự, hệ thống phân tích và chia nhỏ dữ liệu theo đúng cấu trúc tự nhiên: từ Chương, Mục đến từng Điều, Khoản và Điểm.
+
+19
+00:02:45.616 --> 00:02:54.916
+Mỗi đoạn văn bản đều được giữ nguyên vẹn nội dung gốc, gắn kèm tên văn bản, số hiệu, ngày hiệu lực và mã kiểm tra trùng lặp, trước khi được mã hóa thành vector để tìm kiếm ngữ nghĩa.
+
+20
+00:02:55.616 --> 00:03:05.287
+Nhờ cơ chế RAG, khi người dùng đặt câu hỏi, hệ thống không dựa vào trí nhớ mơ hồ của mô hình ngôn ngữ, mà truy xuất trực tiếp những đoạn điều khoản liên quan nhất từ kho văn bản thực tế.
+
+21
+00:03:05.987 --> 00:03:15.275
+Nhưng một tình huống pháp lý ngoài đời thực hiếm khi chỉ nằm gọn trong một từ khóa. Một vụ việc có thể liên quan đồng thời đến quy định chung của luật, điều kiện áp dụng, thời hiệu hay nghị định hướng dẫn.
+
+22
+00:03:15.975 --> 00:03:30.673
+Vì thế, nhóm xây dựng Agent đóng vai trò như người điều phối. Agent tiếp nhận câu hỏi tự nhiên, phân tích ngữ cảnh, phân rã câu hỏi thành các vấn đề pháp lý cụ thể, lập kế hoạch tìm kiếm trên nhiều văn bản khác nhau, rồi mới tổng hợp câu trả lời bám sát vào bằng chứng đã truy xuất.
+
+23
+00:03:31.973 --> 00:03:37.604
+Thế nhưng, đến đây, một câu hỏi lớn hơn, và cũng là nút thắt quan trọng nhất của dự án, được đặt ra.
+
+24
+00:03:38.404 --> 00:03:46.287
+Nếu hệ thống đã tìm được văn bản, thậm chí đưa ra được một cái tên luật rất hợp lý, nhưng đoạn trích dẫn ấy không thực sự chứng minh cho câu trả lời thì sao?
+
+25
+00:03:47.287 --> 00:03:53.557
+Đó có thể là một trích dẫn đúng tên luật nhưng sai số hiệu. Có thể là đúng văn bản nhưng nhầm sang một điều khoản khác không liên quan.
+
+26
+00:03:54.257 --> 00:04:00.793
+Hoặc nguy hiểm hơn, nội dung trong điều luật lại mang nghĩa phủ định, nghiêm cấm hành vi mà câu trả lời vừa khẳng định là được phép.
+
+27
+00:04:01.593 --> 00:04:05.680
+Và đây chính là lúc Citation Validator phát huy vai trò quyết định.
+
+28
+00:04:06.480 --> 00:04:27.389
+Thay vì để mô hình ngôn ngữ tự xác nhận câu trả lời của chính mình, Citation Validator đối chiếu từng nhận định với dữ liệu gốc theo sáu tiêu chí nghiêm ngặt: văn bản có tồn tại không, số hiệu có đúng không, Điều, Khoản, Điểm có thực sự tồn tại không, nội dung có khớp nguyên văn không, nguồn có hỗ trợ hay mâu thuẫn với nhận định không, và tình trạng hiệu lực đã được xác minh hay chưa.
+
+29
+00:04:28.089 --> 00:04:41.092
+Nếu kết quả kiểm tra chưa đạt, cơ chế Self-Correction lập tức được kích hoạt. Agent mở rộng phạm vi truy xuất sang nhiều đoạn văn bản hơn, lọc bỏ những nguồn không đạt chuẩn, và tự điều chỉnh lại câu trả lời trước khi kiểm chứng lại một lần nữa.
+
+30
+00:04:41.792 --> 00:04:54.180
+Và nếu sau khi đã tìm kiếm lại mà kho dữ liệu vẫn không đủ căn cứ để chứng minh? Hệ thống chọn cách trung thực: thẳng thắn gắn nhãn Chưa đủ bằng chứng và thông báo rõ giới hạn dữ liệu, tuyệt đối không tự bịa số hiệu hay suy diễn điều luật không có thật.
+
+31
+00:04:55.580 --> 00:05:02.837
+Để biến ý tưởng ấy thành một sản phẩm hoàn chỉnh, bốn thành viên trong nhóm đã phân chia trách nhiệm rõ ràng và gắn kết chặt chẽ với nhau qua từng giai đoạn.
+
+32
+00:05:03.537 --> 00:05:14.496
+Bạn Nguyễn Thanh Hiền đảm nhận nền móng dữ liệu pháp luật và hệ thống RAG, từ khâu thu thập, làm sạch, chia đoạn theo cấu trúc Điều, Khoản, Điểm, đến tạo vector tiếng Việt và tối ưu tìm kiếm trên Qdrant.
+
+33
+00:05:15.196 --> 00:05:27.735
+Bạn Đặng Thị Ngọc Ánh phụ trách trái tim suy luận của hệ thống: xây dựng Agent bằng LangGraph để phân rã vấn đề trên nhiều văn bản, đồng thời thiết kế Citation Validator và vòng lặp tự sửa lỗi Self-Correction.
+
+34
+00:05:28.435 --> 00:05:40.184
+Bạn Đỗ Lê Hân phụ trách toàn bộ Backend FastAPI, Frontend và tích hợp giao diện, kết nối trơn tru giữa người dùng, cơ sở dữ liệu và hệ thống trí tuệ nhân tạo, tách bạch rõ hai cổng giao diện cho người dùng và quản trị viên.
+
+35
+00:05:40.884 --> 00:05:51.252
+Và bạn Nguyễn Thị Nhi phụ trách hạ tầng GitHub, Docker, quy trình CI/CD, kiểm thử và khung đánh giá Evaluation, bảo đảm sản phẩm có thể đóng gói, kiểm chứng và triển khai nhất quán.
+
+36
+00:05:52.552 --> 00:05:58.067
+Và bây giờ, mời bạn cùng bước vào sản phẩm thực tế của nhóm tại địa chỉ giao diện công khai trên GitHub Pages.
+
+37
+00:05:58.767 --> 00:06:13.477
+Ngay khi mở trang chủ của User Portal, người dùng sẽ bắt gặp một giao diện gọn gàng với thanh tìm kiếm trung tâm, bốn lĩnh vực pháp luật gồm Dân sự, Giáo dục, Giao thông, Lao động cùng hai trăm sáu mươi chín tình huống mẫu, đi kèm cảnh báo rõ ràng về giới hạn của hệ thống.
+
+38
+00:06:14.177 --> 00:06:26.982
+Khi chúng ta nhập câu hỏi của người lao động vào thanh tra cứu, hệ thống tự động chạy qua tiến trình bảy bước hiển thị trạng thái thực tế: từ tiếp nhận câu hỏi, phân tích, phân rã vấn đề, tìm kiếm văn bản, đối chiếu, kiểm tra trích dẫn cho đến trả kết quả.
+
+39
+00:06:27.682 --> 00:06:44.738
+Ở màn hình Kết quả tra cứu, câu trả lời được trình bày mạch lạc theo cấu trúc năm phần từ A đến E: Kết luận, Phân tích tình huống, Căn cứ pháp lý, bảng đối chiếu sáu tiêu chí của Citation Validator, và Giới hạn câu trả lời. Người dùng có thể bấm trực tiếp vào nút Xem văn bản gốc để đọc nguyên văn điều luật.
+
+40
+00:06:45.438 --> 00:06:59.544
+Trong mục Tra cứu văn bản pháp luật, hệ thống hiện đang phục vụ trực tiếp hai mươi văn bản pháp luật Việt Nam thực tế với mười hai nghìn sáu trăm bảy mươi chín đoạn điều khoản, từ Luật Đất đai, Bộ luật Tố tụng Dân sự, Luật Nhà ở, Luật Bảo hiểm xã hội, đến Luật Giáo dục và Luật Giao thông đường bộ.
+
+41
+00:07:00.244 --> 00:07:16.080
+Bên cạnh đó, cổng Admin Portal tách biệt hoàn toàn với phân quyền đăng nhập dành cho quản trị viên, cho phép theo dõi số liệu thật, quản lý kho văn bản, nạp dữ liệu RAG, giám sát nhật ký Agent và xem báo cáo kiểm thử tự động, nơi toàn bộ hai mươi tám bài kiểm thử của hệ thống đều đã chạy đạt.
+
+42
+00:07:16.780 --> 00:07:34.427
+Nhóm cũng nhìn nhận thẳng thắn những phần đang tiếp tục hoàn thiện: kho dữ liệu hiện có hai mươi văn bản tiêu biểu và đang tiếp tục mở rộng thêm các bộ luật chuyên ngành như Bộ luật Lao động; khung đánh giá so sánh bốn phiên bản đã sẵn sàng sáu mươi câu hỏi phân tầng, đang chờ đáp án chuẩn được kiểm duyệt chuyên môn để đo đạc thực nghiệm đầy đủ trên hạ tầng máy chủ đám mây.
+
+43
+00:07:35.727 --> 00:07:38.722
+Hãy quay trở lại với người lao động trong buổi chiều bối rối ấy.
+
+44
+00:07:39.522 --> 00:07:50.285
+Điều mà nhóm chúng mình hướng tới không đơn thuần là tạo ra một công cụ trả lời thật nhanh. Bởi trong những thời điểm liên quan đến quyền lợi, công việc hay cuộc sống của một con người, tốc độ không thể thay thế cho sự chính xác.
+
+45
+00:07:51.085 --> 00:08:03.774
+Giá trị lớn nhất mà dự án mong muốn mang lại là giúp mỗi người dùng, dù không có nền tảng chuyên môn pháp lý, vẫn có thể tiếp cận thông tin pháp luật có căn cứ, có nguồn trích dẫn rõ ràng, và có khả năng tự kiểm chứng từng điều khoản gốc.
+
+46
+00:08:04.574 --> 00:08:12.098
+Khi có bằng chứng vững chắc, hệ thống đưa ra căn cứ minh bạch. Khi chưa đủ dữ liệu, hệ thống đủ trung thực để dừng lại và nói rõ giới hạn.
+
+47
+00:08:12.898 --> 00:08:23.532
+Trợ lý tra cứu pháp luật sử dụng RAG, Agent và cơ chế tự kiểm tra trích dẫn, một người bạn đồng hành thận trọng trong việc tra cứu và tổng hợp pháp luật, không thay thế tư vấn pháp lý chính thức.
+
+48
+00:08:24.332 --> 00:08:28.675
+Xin chân thành cảm ơn thầy cô và các bạn đã lắng nghe câu chuyện của nhóm chúng mình.
