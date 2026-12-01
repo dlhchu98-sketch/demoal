@@ -108,6 +108,14 @@ def create_app() -> FastAPI:
             "health": "/health",
         }
 
+    @app.get("/video", include_in_schema=False)
+    @app.get("/video.html", include_in_schema=False)
+    def serve_video_page():
+        video_page = STATIC_DIR / "video.html"
+        if video_page.exists():
+            return FileResponse(video_page, media_type="text/html")
+        return _serve_spa()
+
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)
     @app.get("/user", include_in_schema=False)

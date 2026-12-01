@@ -1,5 +1,6 @@
 """
 Xuất toàn bộ ứng dụng + 20 văn bản pháp luật thật (12.679 chunks) + 269 câu hỏi + 28 kết quả Pytest
++ Video thuyết trình dự án Full HD 1080p (streaming MP4 + trang trình chiếu video.html)
 thành bản tĩnh tự chạy 100% không cần máy chủ lên nhánh `gh-pages` trên GitHub Pages.
 """
 
@@ -12,8 +13,22 @@ import subprocess
 from pathlib import Path
 
 REPO = Path(r"C:\Users\dlhch\.gemini\antigravity\scratch\legal-assistant")
-WT = Path(r"C:\Users\dlhch\.gemini\antigravity\brain\4030027c-4023-4290-8b19-570ad8e21012\scratch\gh_pages_wt")
+BRAIN_DIR = Path(r"C:\Users\dlhch\.gemini\antigravity\brain\4030027c-4023-4290-8b19-570ad8e21012")
+WT = BRAIN_DIR / "scratch" / "gh_pages_wt"
 DB_PATH = REPO / "data" / "legal_assistant.db"
+WEB_VIDEO_PATH = BRAIN_DIR / "scratch" / "video_web_faststart.mp4"
+FALLBACK_VIDEO_PATH = BRAIN_DIR / "video_thuyet_trinh_legal_ai.mp4"
+SRT_PATH = BRAIN_DIR / "scratch" / "video_build" / "subtitles.srt"
+
+
+def _srt_to_vtt(srt_text: str) -> str:
+    lines = ["WEBVTT", ""]
+    for line in srt_text.splitlines():
+        if "-->" in line:
+            lines.append(line.replace(",", "."))
+        else:
+            lines.append(line)
+    return "\n".join(lines) + "\n"
 
 
 def main() -> None:
@@ -32,6 +47,20 @@ def main() -> None:
     (WT / "index.html").write_text(html, encoding="utf-8")
     (WT / "404.html").write_text(html, encoding="utf-8")
     (WT / ".nojekyll").write_text("", encoding="utf-8")
+
+    video_html_src = REPO / "backend/static/video.html"
+    if video_html_src.exists():
+        shutil.copy2(video_html_src, WT / "video.html")
+
+    video_src = WEB_VIDEO_PATH if WEB_VIDEO_PATH.exists() else FALLBACK_VIDEO_PATH
+    if video_src.exists():
+        shutil.copy2(video_src, WT / "video_thuyet_trinh_legal_ai.mp4")
+        vid_mb = (WT / "video_thuyet_trinh_legal_ai.mp4").stat().st_size / (1024 * 1024)
+        print(f"Included presentation video: {video_src.name} ({vid_mb:.2f} MB)")
+
+    if SRT_PATH.exists():
+        vtt_text = _srt_to_vtt(SRT_PATH.read_text(encoding="utf-8"))
+        (WT / "subtitles.vtt").write_text(vtt_text, encoding="utf-8")
 
     for js in (REPO / "backend/static/js").glob("*.js"):
         shutil.copy2(js, WT / "static" / "js" / js.name)
@@ -129,7 +158,7 @@ def main() -> None:
 
     subprocess.run(["git", "add", "."], cwd=WT, check=True)
     subprocess.run(
-        ["git", "commit", "-m", "deploy: standalone zero-server Legal AI Assistant with 20 real laws (12,679 chunks)"],
+        ["git", "commit", "-m", "deploy: standalone Legal AI Assistant + 1080p presentation video"],
         cwd=WT,
         check=True,
     )
