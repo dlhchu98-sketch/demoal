@@ -3,490 +3,444 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LEGAL AI ASSISTANT — Trợ lý tra cứu pháp luật Việt Nam</title>
+  <title>LEGAL AI WORLD — Hệ thống Trợ lý Tra cứu Pháp luật Thông minh 3D</title>
+  <meta name="description" content="LEGAL AI ASSISTANT — Tra cứu pháp luật thông minh, tìm kiếm chính xác, trích dẫn có kiểm chứng. Trải nghiệm thế giới 3D tương tác RAG, Multi-Agent và Citation Validator." />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <!-- Three.js r169 ES Module Importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
   <style>
-    body {
-      background-color: #F8FAFC;
-      color: #0F172A;
+    :root {
+      --midnight-navy: #080b1e;
+      --deep-purple: #21123f;
+      --mystic-violet: #8b5cf6;
+      --magic-cyan: #35d9f2;
+      --mystic-pink: #d946ef;
+      --royal-gold: #d6b36a;
+      --silver-text: #f1f5ff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 18% 18%, rgba(139, 92, 246, 0.24) 0%, transparent 48%),
+        radial-gradient(ellipse at 82% 24%, rgba(53, 217, 242, 0.16) 0%, transparent 46%),
+        radial-gradient(ellipse at 50% 88%, rgba(217, 70, 239, 0.14) 0%, transparent 52%),
+        linear-gradient(160deg, #080b1e 0%, #140d30 48%, #080b1e 100%);
+      color: var(--silver-text);
       font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    .card {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 14px;
-      box-shadow: 0 1px 2px rgba(15, 37, 68, 0.04);
+
+    /* Mystical Dark Fantasy Cosmic Background (65% Midnight Navy, 20% Deep Purple, 10% Violet/Cyan, 5% Gold/Pink) */
+    .galaxy-bg {
+      background:
+        radial-gradient(circle at 20% 22%, rgba(139, 92, 246, 0.26) 0%, transparent 42%),
+        radial-gradient(circle at 80% 18%, rgba(53, 217, 242, 0.20) 0%, transparent 44%),
+        radial-gradient(circle at 52% 84%, rgba(217, 70, 239, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, #21123f 0%, #110d2c 48%, #080b1e 100%);
+      position: relative;
     }
-    .btn-navy {
-      background-color: #0F2544;
-      color: #FFFFFF;
-      transition: background-color 0.15s ease;
+    .galaxy-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.6px 1.6px at 12% 18%, rgba(241,245,255,0.88), transparent),
+        radial-gradient(1.2px 1.2px at 26% 68%, rgba(53,217,242,0.85), transparent),
+        radial-gradient(1.8px 1.8px at 42% 32%, rgba(196,181,253,0.85), transparent),
+        radial-gradient(1.2px 1.2px at 58% 14%, rgba(53,217,242,0.9), transparent),
+        radial-gradient(1.5px 1.5px at 74% 48%, rgba(217,70,239,0.75), transparent),
+        radial-gradient(1.3px 1.3px at 88% 24%, rgba(139,92,246,0.9), transparent),
+        radial-gradient(1.1px 1.1px at 18% 85%, rgba(241,245,255,0.72), transparent),
+        radial-gradient(1.5px 1.5px at 66% 78%, rgba(167,139,250,0.82), transparent),
+        radial-gradient(1.3px 1.3px at 92% 72%, rgba(214,179,106,0.82), transparent),
+        radial-gradient(1.2px 1.2px at 34% 12%, rgba(214,179,106,0.85), transparent);
+      background-size: 380px 380px;
+      opacity: 0.82;
+      animation: starDrift 48s linear infinite;
     }
-    .btn-navy:hover { background-color: #1E3A5F; }
-    .btn-navy:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-soft {
-      background-color: #EFF6FF;
-      color: #1D4ED8;
-      border: 1px solid #BFDBFE;
-      transition: background-color 0.15s ease;
+    @keyframes starDrift {
+      from { background-position: 0 0; }
+      to { background-position: 380px 190px; }
     }
-    .btn-soft:hover { background-color: #DBEAFE; }
-    .badge-pass { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
-    .badge-fail { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
-    .badge-warn { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
-    .badge-blue { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
-    .nav-active-user {
-      background-color: #EFF6FF;
-      color: #0F2544;
-      border-right: 3px solid #2563EB;
-      font-weight: 600;
+
+    /* Dark Glassmorphism Panels with Subtle Violet & Cyan Luminescence */
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(33, 18, 63, 0.78), rgba(8, 11, 30, 0.90));
+      border: 1px solid rgba(139, 92, 246, 0.34);
+      box-shadow:
+        0 14px 36px rgba(4, 5, 18, 0.62),
+        inset 0 1px 0 rgba(53, 217, 242, 0.16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
-    .nav-active-admin {
-      background-color: rgba(59, 130, 246, 0.18);
-      color: #FFFFFF;
-      border-right: 3px solid #60A5FA;
-      font-weight: 600;
+
+    .glass-pill {
+      background: linear-gradient(135deg, rgba(33, 18, 63, 0.76), rgba(8, 11, 30, 0.86));
+      border: 1px solid rgba(53, 217, 242, 0.30);
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.16);
+      backdrop-filter: blur(12px);
     }
+
+    /* Interactive Glow Feedback on Hover & Click */
+    .mystic-btn {
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, filter 0.2s ease;
+    }
+    .mystic-btn:hover {
+      border-color: rgba(53, 217, 242, 0.65);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.38), 0 0 10px rgba(53, 217, 242, 0.24);
+    }
+    .mystic-btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 0 24px rgba(217, 70, 239, 0.45), 0 0 14px rgba(53, 217, 242, 0.38);
+    }
+    .mystic-btn-primary {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 48%, #35d9f2 100%);
+      color: #ffffff;
+      border: 1px solid rgba(53, 217, 242, 0.55);
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.42), 0 0 12px rgba(53, 217, 242, 0.26);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .mystic-btn-primary:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.58), 0 0 18px rgba(53, 217, 242, 0.44);
+    }
+    .mystic-btn-primary:active {
+      transform: scale(0.97);
+      box-shadow: 0 0 28px rgba(217, 70, 239, 0.55);
+    }
+
+    /* Projected 3D Building Floating Labels */
+    .world-3d-label {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(33, 18, 63, 0.86), rgba(8, 11, 30, 0.90));
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      backdrop-filter: blur(12px);
+      color: #f1f5ff;
+      cursor: pointer;
+      transition: opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      box-shadow: 0 8px 24px rgba(4, 5, 18, 0.58), 0 0 12px rgba(139, 92, 246, 0.18);
+      user-select: none;
+      white-space: nowrap;
+    }
+    .world-3d-label:hover,
+    .world-3d-label.is-active {
+      background: linear-gradient(135deg, rgba(49, 25, 92, 0.94), rgba(14, 18, 48, 0.95));
+      border-color: rgba(53, 217, 242, 0.88);
+      box-shadow: 0 0 24px rgba(53, 217, 242, 0.38), 0 0 14px rgba(139, 92, 246, 0.35);
+    }
+    .world-3d-label-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .world-3d-label-text {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.15;
+    }
+    .world-3d-label-code {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #35d9f2;
+    }
+    .world-3d-label-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f1f5ff;
+    }
+
+    .scales-float {
+      animation: scalesFloat 3.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 28px rgba(214, 179, 106, 0.56)) drop-shadow(0 0 54px rgba(139, 92, 246, 0.42));
+    }
+    @keyframes scalesFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.42); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(53, 217, 242, 0.55); }
+    ::-webkit-scrollbar-track { background: transparent; }
   </style>
+  <script>window.LEGAL_AI_STATIC_BUNDLE = true;</script>
 </head>
-<body class="min-h-screen flex flex-col">
-  <div id="mobileBackdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden" onclick="window.LegalApp.toggleMobileSidebar(false)"></div>
-
-  <div class="flex min-h-screen">
-    <!-- Left Sidebar (Styled dynamically per Portal: User = Light Navy-Accented, Admin = Deep Navy) -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white border-r border-slate-200 flex flex-col -translate-x-full lg:translate-x-0 transition-transform">
-      <div id="sidebarHeader" class="h-16 px-4 border-b border-slate-200 flex items-center justify-between shrink-0">
-        <button onclick="window.LegalApp.navigate(window.LegalApp.state.portal === 'admin' ? 'admin-dashboard' : 'home')" class="flex items-center gap-2.5 text-left">
-          <div id="brandLogoBox" class="w-9 h-9 rounded-xl bg-[#0F2544] text-white flex items-center justify-center shrink-0">
-            <i data-lucide="scale" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <div id="brandTitle" class="text-sm font-bold tracking-tight text-[#0F2544] leading-tight">LEGAL AI</div>
-            <div id="brandSubtitle" class="text-[11px] text-slate-500">User Portal</div>
-          </div>
-        </button>
-        <button onclick="window.LegalApp.toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-md text-slate-400 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <nav id="sidebarNav" class="flex-1 py-3 overflow-y-auto space-y-0.5"></nav>
-
-      <!-- Portal Switcher & Disclaimer Footer -->
-      <div id="sidebarFooter" class="p-3 border-t border-slate-200 space-y-2 shrink-0">
-        <div id="portalSwitchSlot"></div>
-        <div id="sidebarModeBox" class="rounded-xl bg-[#EFF6FF] border border-blue-200 px-3 py-2 text-[11px] text-slate-700">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-[#0F2544]">Chế độ AI</span>
-            <span id="sidebarModeTag" class="px-1.5 py-0.5 rounded font-bold text-[10px] bg-white text-[#1D4ED8] border border-blue-200">DEMO</span>
-          </div>
-          <p class="mt-1 leading-snug text-slate-600">Hỗ trợ tra cứu & dẫn nguồn, không thay thế tư vấn pháp lý chính thức.</p>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Main Content Shell -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <header class="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20">
-        <div class="flex items-center gap-3 min-w-0">
-          <button onclick="window.LegalApp.toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg text-[#0F2544] hover:bg-slate-100" aria-label="Mở menu">
-            <i data-lucide="menu" class="w-5 h-5"></i>
-          </button>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span id="portalPill" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#EFF6FF] text-[#1D4ED8]">USER PORTAL</span>
-              <h1 id="pageTitle" class="text-base font-bold text-[#0F2544] truncate">Trang chủ</h1>
-            </div>
-            <p id="pageSubtitle" class="text-xs text-slate-500 truncate hidden sm:block">Trợ lý tra cứu pháp luật sử dụng RAG, Multi-Agent và Citation Validator</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2.5 shrink-0">
-          <a href="./video.html" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold btn-navy shadow-sm">
-            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Video thuyết trình</span>
-            <span class="sm:hidden">Video</span>
-          </a>
-          <span id="headerModeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold badge-warn">
-            <span>DEMO MODE</span>
-          </span>
-          <a href="/docs" target="_blank" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium btn-soft">
-            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-            <span>Swagger API</span>
-          </a>
-          <button id="headerAccountBtn" onclick="window.LegalApp.navigate('account')"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-[#0F2544]">
-            <i data-lucide="user" class="w-3.5 h-3.5"></i>
-            <span id="headerUserLabel">Đăng nhập</span>
-          </button>
-        </div>
-      </header>
-
-      <main id="mainContent" class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto"></main>
+<body>
+  <!-- STAGE 1: MYSTICAL DARK FANTASY SPLASH SCREEN (Transparent Gold Scales + Only LEGAL AI WORLD title) -->
+  <div id="loadingCurtain" class="fixed inset-0 z-[110] galaxy-bg flex flex-col items-center justify-center p-6 transition-opacity duration-700">
+    <div class="relative z-10 flex flex-col items-center text-center">
+      <img id="splashScalesImg" src="./static/assets/scales-gold.png" alt="Cân Công Lý" class="w-40 sm:w-48 h-auto object-contain scales-float select-none" />
+      <h1 class="mt-6 text-2xl sm:text-4xl font-extrabold tracking-[0.14em] text-[#F1F5FF] drop-shadow-[0_4px_26px_rgba(139,92,246,0.55)]">
+        LEGAL AI WORLD
+      </h1>
     </div>
   </div>
 
-  <!-- Source Legal Document Modal -->
-  <div id="docModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4" onclick="if(event.target===this)window.LegalApp.closeSourceDocModal()">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#0F2544] text-white">
-        <h3 id="docModalTitle" class="text-sm font-bold truncate pr-4">Nội dung văn bản gốc</h3>
-        <button onclick="window.LegalApp.closeSourceDocModal()" class="p-1 rounded hover:bg-white/15">
+  <!-- STAGE 2: DEDICATED INTRO LANDING PAGE (Shows Image 3 content BEFORE entering 3D World) -->
+  <div id="introLandingScreen" class="fixed inset-0 z-[100] hidden galaxy-bg flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+    <div class="relative z-10 max-w-3xl w-full text-center space-y-6 px-4">
+      <img id="introScalesImg" src="./static/assets/scales-gold.png" alt="LEGAL AI ASSISTANT" class="w-24 sm:w-28 h-auto mx-auto object-contain scales-float select-none" />
+
+      <div class="space-y-3">
+        <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-[#F1F5FF] via-[#C4B5FD] to-[#35D9F2] bg-clip-text text-transparent drop-shadow-[0_6px_32px_rgba(139,92,246,0.4)]">
+          LEGAL AI ASSISTANT
+        </h1>
+        <p class="text-base sm:text-xl md:text-2xl text-[#E2E8F8] font-medium leading-relaxed">
+          “Tra cứu pháp luật thông minh – Tìm kiếm chính xác – Trích dẫn có kiểm chứng.”
+        </p>
+      </div>
+
+      <div id="introKpiChips" class="flex flex-wrap items-center justify-center gap-2.5 pt-1"></div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
+        <button type="button" onclick="window.LegalWorld.enterWorld3D()"
+          class="mystic-btn-primary px-7 py-3.5 rounded-2xl text-sm sm:text-base font-bold flex items-center gap-2">
+          <i data-lucide="globe" class="w-5 h-5"></i>
+          <span>Khám phá Thế giới 3D</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="window.LegalWorld.enterAppDirectly()"
+          class="mystic-btn px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold glass-panel text-[#F1F5FF] flex items-center gap-2">
+          <i data-lucide="message-square" class="w-4 h-4 text-[#35D9F2]"></i>
+          <span>Mở Chatbot Pháp luật</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Viewport 3D WebGL Canvas & 2D Isometric Fallback -->
+  <div id="worldCanvasContainer" class="fixed inset-0 z-0"></div>
+  <div id="labelsOverlay" class="fixed inset-0 z-10 pointer-events-none overflow-hidden"></div>
+  <div id="fallback2DContainer" class="fixed inset-0 z-10 hidden overflow-y-auto"></div>
+
+  <!-- Floating Cursor Hover Tooltip -->
+  <div id="hoverTooltip" class="fixed z-50 hidden pointer-events-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#080B1E]/92 text-[#F1F5FF] border border-[#8B5CF6]/55 shadow-[0_0_20px_rgba(139,92,246,0.32)] backdrop-blur-md"></div>
+
+  <!-- Top Futuristic Dark Glassmorphic Navigation Bar (Strictly Single-Row) -->
+  <header class="fixed top-0 inset-x-0 z-40 px-3 sm:px-5 py-2 pointer-events-none">
+    <div class="max-w-[1600px] mx-auto h-13 glass-panel rounded-2xl px-3 sm:px-4 py-1.5 flex flex-nowrap items-center justify-between gap-2 pointer-events-auto shadow-2xl">
+      <!-- Brand -->
+      <button type="button" onclick="window.LegalWorld.setMode('explore'); window.LegalWorld.resetCamera();" class="flex items-center gap-2 text-left min-w-0 shrink">
+        <div class="w-8 h-8 rounded-xl bg-[#080B1E]/90 border border-[#D6B36A]/55 flex items-center justify-center shrink-0 p-1 shadow-[0_0_16px_rgba(214,179,106,0.34)]">
+          <img id="navScalesImg" src="./static/assets/scales-gold.png" alt="Logo" class="w-full h-full object-contain" />
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-extrabold tracking-tight text-[#F1F5FF] leading-tight truncate">LEGAL AI ASSISTANT</div>
+          <div class="text-[10px] text-[#35D9F2]/90 truncate hidden xl:block">Mystical 3D Legal Knowledge Realm</div>
+        </div>
+      </button>
+
+      <!-- Mode Switcher (3 Modes) -->
+      <div class="flex items-center gap-1 bg-[#080B1E]/75 p-1 rounded-xl border border-[#8B5CF6]/30 shrink-0">
+        <button type="button" data-mode-btn="explore" onclick="window.LegalWorld.setMode('explore')"
+          class="mystic-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#8B5CF6]/25 text-[#35D9F2] border border-[#35D9F2]/50 flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">3D World</span>
+        </button>
+        <button type="button" data-mode-btn="app" onclick="window.LegalWorld.setMode('app')"
+          class="mystic-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-[#8B5CF6]/15 border border-transparent flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Legal AI App</span>
+        </button>
+        <button type="button" data-mode-btn="presentation" onclick="window.LegalWorld.setMode('presentation')"
+          class="mystic-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-[#8B5CF6]/15 border border-transparent flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Presentation</span>
+        </button>
+      </div>
+
+      <!-- Right Utilities -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="backendStatusPill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#D6B36A]/20 text-[#F4DDA8] border border-[#D6B36A]/45 whitespace-nowrap">
+          DEMO MODE
+        </span>
+        <button id="rendererToggleBtn" type="button" onclick="window.LegalWorld.switchRenderer()"
+          class="mystic-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#21123F]/70 hover:bg-[#21123F] text-[#F1F5FF] border border-[#8B5CF6]/35 flex items-center gap-1.5 whitespace-nowrap"
+          title="Chuyển đổi giữa 3D WebGL và Bản đồ 2D Fallback">
+          <i data-lucide="map" class="w-3.5 h-3.5 text-[#C4B5FD]"></i>
+          <span class="hidden xl:inline">Fallback 2D</span>
+        </button>
+        <button type="button" onclick="window.LegalWorld.openVideoModal('video-01')"
+          class="mystic-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#35D9F2]/15 hover:bg-[#35D9F2]/25 text-[#35D9F2] border border-[#35D9F2]/40 flex items-center gap-1.5 whitespace-nowrap"
+          title="5 Video Câu chuyện 3D">
+          <i data-lucide="film" class="w-3.5 h-3.5"></i>
+          <span class="hidden xl:inline">5 Videos 3D</span>
+        </button>
+        <a id="navSwaggerLink" href="./swagger.html" target="_blank" class="mystic-btn hidden lg:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#8B5CF6]/20 hover:bg-[#8B5CF6]/35 text-[#DDD6FE] border border-[#8B5CF6]/45 whitespace-nowrap">
+          Swagger API
+        </a>
+        <a id="navPortalLink" href="./user.html" class="mystic-btn hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#21123F]/70 hover:bg-[#21123F] text-[#F1F5FF] border border-[#8B5CF6]/30 whitespace-nowrap">
+          Portal
+        </a>
+        <a id="navAdminLink" href="./admin.html" class="mystic-btn hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-[#D6B36A]/18 hover:bg-[#D6B36A]/28 text-[#F4DDA8] border border-[#D6B36A]/40 whitespace-nowrap">
+          Admin
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3D EXPLORATION HUD -->
+  <div id="exploreHUD" class="fixed inset-0 z-20 pointer-events-none">
+    <!-- Top-Left Hero Overview Banner -->
+    <div id="overviewHeroCard" class="fixed top-[72px] left-4 sm:left-6 max-w-md pointer-events-auto transition-opacity duration-300">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-[#8B5CF6]/40 shadow-2xl space-y-3">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#D6B36A]/20 text-[#F4DDA8] border border-[#D6B36A]/45">
+          <span>★</span> LEGAL AI WORLD · BẢO VỆ ĐỒ ÁN
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-[#F1F5FF] via-[#C4B5FD] to-[#35D9F2] bg-clip-text text-transparent leading-tight">LEGAL AI ASSISTANT</h1>
+          <p class="mt-1 text-xs sm:text-sm text-[#E2E8F8] font-medium leading-relaxed">
+            “Tra cứu pháp luật thông minh – Tìm kiếm chính xác – Trích dẫn có kiểm chứng.”
+          </p>
+        </div>
+        <div id="overviewKpiChips" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+          <button type="button" onclick="window.LegalWorld.setMode('app')"
+            class="mystic-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Tra cứu pháp luật ngay</span>
+          </button>
+          <button type="button" onclick="window.LegalWorld.setMode('presentation')"
+            class="mystic-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#21123F]/75 hover:bg-[#21123F] text-[#F1F5FF] border border-[#8B5CF6]/40 flex items-center gap-1.5">
+            <i data-lucide="play-circle" class="w-3.5 h-3.5 text-[#D6B36A]"></i>
+            <span>Trình diễn 3D</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Left AI Assistant Guide HUD (Clean, No Footnote, Google Ref Links) -->
+    <div id="aiGuideHUD" class="fixed bottom-[76px] left-4 sm:left-6 pointer-events-auto z-30"></div>
+
+    <!-- Bottom-Center Zone Quick Dock + Integrated Camera Controls -->
+    <div class="fixed bottom-3.5 left-1/2 -translate-x-1/2 pointer-events-auto max-w-[96vw] z-30 flex items-center gap-2">
+      <div id="zoneQuickDock" class="glass-panel rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto shadow-2xl border border-[#8B5CF6]/40"></div>
+      <div class="hidden sm:flex items-center gap-1 glass-panel rounded-2xl p-1.5 border border-[#8B5CF6]/35 shadow-2xl shrink-0">
+        <button type="button" onclick="window.LegalWorld.zoomIn()" class="mystic-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#E2E8F8] hover:text-[#35D9F2] hover:bg-[#8B5CF6]/20" title="Phóng to">
+          <i data-lucide="zoom-in" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="window.LegalWorld.zoomOut()" class="mystic-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#E2E8F8] hover:text-[#35D9F2] hover:bg-[#8B5CF6]/20" title="Thu nhỏ">
+          <i data-lucide="zoom-out" class="w-4 h-4"></i>
+        </button>
+        <button type="button" onclick="window.LegalWorld.resetCamera()" class="mystic-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#E2E8F8] hover:text-[#D6B36A] hover:bg-[#8B5CF6]/20" title="Về toàn cảnh">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SLIDE-OVER ZONE INSPECTOR DRAWER -->
+  <aside id="zoneDrawer"
+    class="fixed top-[72px] bottom-[76px] right-3 sm:right-5 z-30 w-[440px] max-w-[calc(100vw-24px)] glass-panel rounded-2xl shadow-2xl border border-[#8B5CF6]/45 flex flex-col overflow-hidden translate-x-[120%] opacity-0 pointer-events-none transition-all duration-300">
+    <div id="zoneDrawerHeader" class="p-4 border-b border-[#8B5CF6]/25 bg-[#080B1E]/75 shrink-0"></div>
+    <div id="zoneDrawerBody" class="flex-1 overflow-y-auto p-4"></div>
+  </aside>
+
+  <!-- LEGAL AI APPLICATION MODE OVERLAY (ChatGPT-Style Mystical Dark Fantasy Chatbot Workspace) -->
+  <div id="appModeOverlay" class="fixed inset-0 top-[68px] z-30 hidden galaxy-bg">
+    <div id="appModeContent" class="relative z-10 w-full h-full"></div>
+  </div>
+
+  <!-- PRESENTATION MODE OVERLAY (Full-Screen Thesis Defense Tour) -->
+  <div id="presentationOverlay" class="fixed inset-0 z-30 hidden pointer-events-none">
+    <div class="fixed top-[72px] right-4 sm:right-6 pointer-events-auto flex items-center gap-2">
+      <button type="button" onclick="window.LegalWorld.togglePresentationFullscreen()"
+        class="mystic-btn glass-panel px-3 py-2 rounded-xl text-xs font-semibold text-[#F1F5FF] flex items-center gap-1.5">
+        <i data-lucide="maximize" class="w-3.5 h-3.5 text-[#35D9F2]"></i>
+        <span>Toàn màn hình (F)</span>
+      </button>
+      <button type="button" onclick="window.LegalWorld.setMode('explore')"
+        class="mystic-btn glass-panel px-3 py-2 rounded-xl text-xs font-semibold text-[#F4DDA8] border-[#D6B36A]/45 flex items-center gap-1.5">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        <span>Thoát thuyết trình</span>
+      </button>
+    </div>
+
+    <div class="fixed bottom-4 inset-x-4 sm:inset-x-8 pointer-events-auto max-w-6xl mx-auto space-y-2.5">
+      <div id="presSlideCard" class="glass-panel rounded-2xl p-4 sm:p-5 border border-[#8B5CF6]/45 shadow-2xl"></div>
+
+      <div class="glass-panel rounded-2xl p-2.5 border border-[#8B5CF6]/35 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shadow-2xl">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="window.LegalWorld.prevChapter()"
+            class="mystic-btn px-3 py-2 rounded-xl text-xs font-bold bg-[#21123F]/80 hover:bg-[#21123F] text-[#F1F5FF] border border-[#8B5CF6]/35 flex items-center gap-1">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i><span>Prev</span>
+          </button>
+          <button id="presPlayPauseBtn" type="button" onclick="window.LegalWorld.togglePresentationAutoPlay()"
+            class="mystic-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="play" class="w-4 h-4"></i><span>Tự chạy</span>
+          </button>
+          <button type="button" onclick="window.LegalWorld.nextChapter()"
+            class="mystic-btn px-3 py-2 rounded-xl text-xs font-bold bg-[#21123F]/80 hover:bg-[#21123F] text-[#F1F5FF] border border-[#8B5CF6]/35 flex items-center gap-1">
+            <span>Next</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="presTimelineBar" class="flex-1 flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5-VIDEO 3D STORYTELLING CINEMA MODAL -->
+  <div id="videoModal" class="fixed inset-0 z-[70] hidden bg-[#080B1E]/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4"
+    onclick="if(event.target===this) window.LegalWorld.closeVideoModal()">
+    <div id="videoModalContent" class="w-full max-w-5xl max-h-[94vh] overflow-y-auto rounded-2xl border border-[#8B5CF6]/50 shadow-[0_0_48px_rgba(139,92,246,0.28)] bg-[#080B1E]"></div>
+  </div>
+
+  <!-- SOURCE LEGAL DOCUMENT CHUNKS MODAL -->
+  <div id="sourceDocModal" class="fixed inset-0 z-[75] hidden bg-[#080B1E]/85 backdrop-blur-md flex items-center justify-center p-4"
+    onclick="if(event.target===this) window.LegalWorld.closeSourceDocModal()">
+    <div class="w-full max-w-3xl max-h-[85vh] rounded-2xl overflow-hidden border border-[#8B5CF6]/50 shadow-[0_0_42px_rgba(139,92,246,0.28)] bg-[#0E0F29] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-[#8B5CF6]/25 bg-[#080B1E] flex items-center justify-between">
+        <h3 id="sourceDocModalTitle" class="text-sm font-bold text-[#35D9F2] truncate pr-4">Văn bản pháp luật gốc</h3>
+        <button type="button" onclick="window.LegalWorld.closeSourceDocModal()" class="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-[#8B5CF6]/20">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div id="docModalBody" class="p-5 overflow-y-auto"></div>
+      <div id="sourceDocModalBody" class="p-4 overflow-y-auto"></div>
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-md rounded-xl px-4 py-3 text-sm font-medium shadow-lg border bg-white text-slate-800"></div>
+  <div id="worldToast" class="fixed bottom-5 right-5 z-[90] hidden"></div>
 
-  <!-- Structured metadata labels template (ensures SSR/HTML contract visibility for Admin Documents table) -->
+  <!-- Preserved Backend/Admin Contract Template -->
   <template id="adminDocumentColumnsContract" data-scan-endpoint="/api/legal-documents/scan" data-stats-endpoint="/api/legal-documents/stats">
     STT | Tên văn bản | Số hiệu | Loại văn bản | Cơ quan ban hành | Ngày ban hành | Ngày hiệu lực | Trạng thái | Số lượng chunk | Trạng thái đồng bộ Qdrant | Quét thư mục & Đồng bộ dữ liệu | Tất cả cơ quan ban hành | Tất cả loại văn bản | Chưa có dữ liệu văn bản pháp luật. Vui lòng thêm văn bản vào thư mục data/legal_documents/ và thực hiện đồng bộ.
   </template>
 
+  <!-- Shared API Client + World Data + Interactive 3D App -->
   <script src="./static/js/api.js"></script>
-  <script src="./static/js/user-portal.js"></script>
-  <script src="./static/js/admin-portal.js"></script>
-  <script>
-    (function (ns) {
-      const { api, auth, toast, esc } = ns;
-
-      const isGitHubPages = window.location.hostname.endsWith('github.io');
-      const initialAdmin = window.location.pathname.startsWith('/admin') || window.location.hash === '#admin';
-
-      ns.state = {
-        portal: initialAdmin ? 'admin' : 'user',
-        currentPage: initialAdmin ? 'admin-dashboard' : 'home',
-        appMode: 'demo',
-        currentUser: auth.getCachedUser(),
-        activeConversationId: null,
-        chatMessages: [],
-        lastChatResponse: null,
-        pendingQuestion: null,
-        simulateSelfCorrection: false,
-        userDocFilters: { search: '', document_type: '', status: '' },
-        adminDocFilters: { search: '', document_type: '', issuing_authority: '' },
-        adminAllowUpdate: false,
-        historySearch: '',
-        savedTab: '',
-        citFilter: '',
-      };
-
-      ns.toggleMobileSidebar = function (show) {
-        const sb = document.getElementById('sidebar');
-        const bd = document.getElementById('mobileBackdrop');
-        if (!sb || !bd) return;
-        if (show) {
-          sb.classList.remove('-translate-x-full');
-          bd.classList.remove('hidden');
-        } else {
-          sb.classList.add('-translate-x-full');
-          bd.classList.add('hidden');
-        }
-      };
-
-      ns.switchPortal = function (portal) {
-        ns.state.portal = portal;
-        ns.state.currentPage = portal === 'admin' ? 'admin-dashboard' : 'home';
-        try {
-          if (isGitHubPages) {
-            window.location.hash = portal === 'admin' ? '#admin' : '#user';
-          } else {
-            const targetPath = portal === 'admin' ? '/admin' : '/user';
-            window.history.replaceState({}, '', targetPath);
-          }
-        } catch {}
-        ns.syncHeaderChrome();
-        ns.renderCurrentPage();
-      };
-
-      ns.navigate = function (pageId) {
-        if (pageId.startsWith('admin-')) {
-          ns.state.portal = 'admin';
-        } else {
-          ns.state.portal = 'user';
-        }
-        ns.state.currentPage = pageId;
-        ns.toggleMobileSidebar(false);
-        ns.syncHeaderChrome();
-        ns.renderCurrentPage();
-      };
-
-      ns.syncHeaderChrome = function () {
-        const isAdmin = ns.state.portal === 'admin';
-        const sb = document.getElementById('sidebar');
-        const sbHeader = document.getElementById('sidebarHeader');
-        const sbFooter = document.getElementById('sidebarFooter');
-        const brandTitle = document.getElementById('brandTitle');
-        const brandSubtitle = document.getElementById('brandSubtitle');
-        const brandLogoBox = document.getElementById('brandLogoBox');
-        const portalPill = document.getElementById('portalPill');
-        const modeTag = document.getElementById('sidebarModeTag');
-        const headerMode = document.getElementById('headerModeBadge');
-        const userLabel = document.getElementById('headerUserLabel');
-        const switchSlot = document.getElementById('portalSwitchSlot');
-
-        if (isAdmin) {
-          sb.className = 'fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#0F2544] text-slate-100 border-r border-slate-800 flex flex-col -translate-x-full lg:translate-x-0 transition-transform';
-          sbHeader.className = 'h-16 px-4 border-b border-slate-800 flex items-center justify-between shrink-0';
-          sbFooter.className = 'p-3 border-t border-slate-800 space-y-2 shrink-0';
-          brandTitle.className = 'text-sm font-bold tracking-tight text-white leading-tight';
-          brandSubtitle.className = 'text-[11px] text-blue-200';
-          brandSubtitle.textContent = 'Admin Portal';
-          brandLogoBox.className = 'w-9 h-9 rounded-xl bg-[#2563EB] text-white flex items-center justify-center shrink-0';
-          portalPill.textContent = 'ADMIN PORTAL';
-          portalPill.className = 'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#0F2544] text-white';
-        } else {
-          sb.className = 'fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white text-slate-800 border-r border-slate-200 flex flex-col -translate-x-full lg:translate-x-0 transition-transform';
-          sbHeader.className = 'h-16 px-4 border-b border-slate-200 flex items-center justify-between shrink-0';
-          sbFooter.className = 'p-3 border-t border-slate-200 space-y-2 shrink-0';
-          brandTitle.className = 'text-sm font-bold tracking-tight text-[#0F2544] leading-tight';
-          brandSubtitle.className = 'text-[11px] text-slate-500';
-          brandSubtitle.textContent = 'User Portal';
-          brandLogoBox.className = 'w-9 h-9 rounded-xl bg-[#0F2544] text-white flex items-center justify-center shrink-0';
-          portalPill.textContent = 'USER PORTAL';
-          portalPill.className = 'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#EFF6FF] text-[#1D4ED8]';
-        }
-
-        const modeUp = (ns.state.appMode || 'demo').toUpperCase();
-        if (modeTag) modeTag.textContent = modeUp;
-        if (headerMode) {
-          headerMode.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${modeUp === 'LIVE' ? 'badge-pass' : 'badge-warn'}`;
-          headerMode.innerHTML = `<span class="w-2 h-2 rounded-full ${modeUp === 'LIVE' ? 'bg-emerald-600' : 'bg-amber-500'}"></span><span>${modeUp} MODE</span>`;
-        }
-
-        if (userLabel) {
-          userLabel.textContent = ns.state.currentUser ? ns.state.currentUser.username : 'Đăng nhập';
-        }
-
-        if (switchSlot) {
-          if (isAdmin) {
-            switchSlot.innerHTML = `
-              <button onclick="window.LegalApp.switchPortal('user')"
-                class="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold inline-flex items-center justify-center gap-2">
-                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
-                <span>Sang User Portal</span>
-              </button>
-            `;
-          } else if (ns.state.currentUser && ns.state.currentUser.role === 'admin') {
-            switchSlot.innerHTML = `
-              <button onclick="window.LegalApp.switchPortal('admin')"
-                class="w-full py-2 px-3 rounded-lg btn-navy text-xs font-semibold inline-flex items-center justify-center gap-2">
-                <i data-lucide="shield" class="w-3.5 h-3.5"></i>
-                <span>Mở Admin Portal</span>
-              </button>
-            `;
-          } else {
-            switchSlot.innerHTML = `
-              <button onclick="window.LegalApp.switchPortal('admin')"
-                class="w-full py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-2">
-                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                <span>Cổng Quản trị (Admin)</span>
-              </button>
-            `;
-          }
-        }
-
-        // Render Sidebar Navigation for active Portal ONLY
-        const navItems = isAdmin ? ns.ADMIN_NAV : ns.USER_NAV;
-        const navEl = document.getElementById('sidebarNav');
-        if (navEl) {
-          navEl.innerHTML = navItems.map((item) => {
-            const active = ns.state.currentPage === item.id;
-            const cls = isAdmin
-              ? (active ? 'nav-active-admin' : 'text-slate-300 hover:bg-white/10 hover:text-white')
-              : (active ? 'nav-active-user' : 'text-slate-700 hover:bg-slate-50');
-            return `
-              <button onclick="window.LegalApp.navigate('${item.id}')"
-                class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left transition ${cls}">
-                <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
-                <span class="truncate">${esc(item.label)}</span>
-              </button>
-            `;
-          }).join('');
-        }
-
-        const activeItem = navItems.find((i) => i.id === ns.state.currentPage) || navItems[0];
-        if (activeItem) {
-          document.getElementById('pageTitle').textContent = activeItem.label;
-          document.getElementById('pageSubtitle').textContent = activeItem.subtitle;
-        }
-        lucide.createIcons();
-      };
-
-      ns.renderCurrentPage = async function () {
-        const main = document.getElementById('mainContent');
-        if (!main) return;
-        try {
-          if (ns.state.portal === 'admin') {
-            if (!ns.state.currentUser || ns.state.currentUser.role !== 'admin') {
-              main.innerHTML = ns.renderAuthForms(true);
-              lucide.createIcons();
-              return;
-            }
-            const adminHandlers = {
-              'admin-dashboard': ns.renderAdminDashboard,
-              'admin-documents': ns.renderAdminDocuments,
-              'admin-rag': ns.renderAdminRag,
-              'admin-agent': ns.renderAdminAgent,
-              'admin-citations': ns.renderAdminCitations,
-              'admin-testing': ns.renderAdminTesting,
-              'admin-users': ns.renderAdminUsers,
-              'admin-config': ns.renderAdminConfig,
-            };
-            const fn = adminHandlers[ns.state.currentPage] || ns.renderAdminDashboard;
-            await fn(main);
-            return;
-          }
-
-          const userHandlers = {
-            home: ns.renderUserHome,
-            chat: ns.renderUserChat,
-            process: ns.renderUserProcess,
-            result: ns.renderUserResult,
-            documents: ns.renderUserDocuments,
-            history: ns.renderUserHistory,
-            saved: ns.renderUserSaved,
-            account: ns.renderUserAccount,
-          };
-          const fn = userHandlers[ns.state.currentPage] || ns.renderUserHome;
-          await fn(main);
-        } catch (err) {
-          if (err && (err.status === 401 || err.status === 403)) {
-            main.innerHTML = ns.renderAuthForms(ns.state.portal === 'admin');
-            lucide.createIcons();
-            return;
-          }
-          main.innerHTML = `
-            <div class="card p-6 border-red-200 bg-red-50 text-red-800 text-sm space-y-2">
-              <div class="font-bold">Không thể tải trang</div>
-              <div>${esc(err && err.message ? err.message : 'Lỗi không xác định')}</div>
-              <button onclick="window.LegalApp.renderCurrentPage()" class="btn-navy px-3 py-1.5 rounded-lg text-xs font-semibold">Thử lại</button>
-            </div>
-          `;
-        }
-      };
-
-      // Auth actions
-      ns.submitLogin = async function (redirectAdmin) {
-        const identifier = document.getElementById('loginIdent')?.value?.trim();
-        const password = document.getElementById('loginPwd')?.value || '';
-        if (!identifier || !password) {
-          toast('Vui lòng nhập đầy đủ thông tin đăng nhập.', 'warn');
-          return;
-        }
-        try {
-          const res = await api('/api/auth/login', {
-            method: 'POST',
-            body: JSON.stringify({ identifier, password }),
-          });
-          auth.setSession(res.access_token, res.user);
-          ns.state.currentUser = res.user;
-          toast(`Xin chào ${res.user.full_name}!`, 'success');
-          if (redirectAdmin && res.user.role === 'admin') {
-            ns.switchPortal('admin');
-          } else if (redirectAdmin && res.user.role !== 'admin') {
-            toast('Tài khoản này không có quyền Quản trị viên.', 'error');
-            ns.switchPortal('user');
-          } else {
-            ns.syncHeaderChrome();
-            ns.renderCurrentPage();
-          }
-        } catch (e) {
-          toast(e.message, 'error');
-        }
-      };
-
-      ns.submitRegister = async function () {
-        const payload = {
-          full_name: document.getElementById('regName')?.value?.trim() || '',
-          username: document.getElementById('regUser')?.value?.trim() || '',
-          email: document.getElementById('regEmail')?.value?.trim() || '',
-          password: document.getElementById('regPwd')?.value || '',
-        };
-        try {
-          const res = await api('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) });
-          auth.setSession(res.access_token, res.user);
-          ns.state.currentUser = res.user;
-          toast('Đăng ký thành công!', 'success');
-          ns.syncHeaderChrome();
-          ns.renderCurrentPage();
-        } catch (e) {
-          toast(e.message, 'error');
-        }
-      };
-
-      ns.updateProfile = async function () {
-        const full_name = document.getElementById('profileFullName')?.value?.trim();
-        if (!full_name) return;
-        try {
-          const user = await api('/api/auth/me', { method: 'PUT', body: JSON.stringify({ full_name }) });
-          auth.setSession(auth.getToken(), user);
-          ns.state.currentUser = user;
-          toast('Đã cập nhật thông tin cá nhân.', 'success');
-          ns.syncHeaderChrome();
-          ns.renderCurrentPage();
-        } catch (e) {
-          toast(e.message, 'error');
-        }
-      };
-
-      ns.changePassword = async function () {
-        const current_password = document.getElementById('curPwd')?.value || '';
-        const new_password = document.getElementById('newPwd')?.value || '';
-        try {
-          const res = await api('/api/auth/change-password', {
-            method: 'POST',
-            body: JSON.stringify({ current_password, new_password }),
-          });
-          toast(res.message, 'success');
-          document.getElementById('curPwd').value = '';
-          document.getElementById('newPwd').value = '';
-        } catch (e) {
-          toast(e.message, 'error');
-        }
-      };
-
-      ns.logout = async function () {
-        try {
-          await api('/api/auth/logout', { method: 'POST' });
-        } catch {}
-        auth.clearSession();
-        ns.state.currentUser = null;
-        toast('Đã đăng xuất.', 'info');
-        ns.switchPortal('user');
-      };
-
-      // Bootstrapping
-      async function init() {
-        const status = await api('/api/status').catch(() => null);
-        if (status && status.app_mode) {
-          ns.state.appMode = status.app_mode;
-        }
-        if (auth.getToken()) {
-          try {
-            const me = await api('/api/auth/me');
-            ns.state.currentUser = me;
-            auth.setSession(auth.getToken(), me);
-          } catch {
-            auth.clearSession();
-            ns.state.currentUser = null;
-          }
-        }
-        ns.syncHeaderChrome();
-        await ns.renderCurrentPage();
-      }
-
-      window.addEventListener('DOMContentLoaded', init);
-    })(window.LegalApp);
-  </script>
+  <script src="./static/js/world-data.js"></script>
+  <script type="module" src="./static/js/world-app.js"></script>
 </body>
 </html>

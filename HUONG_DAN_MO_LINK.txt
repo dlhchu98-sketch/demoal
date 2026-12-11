@@ -1,0 +1,11 @@
+LEGAL AI ASSISTANT — GOI GIAO DIEN DONG GOI DOC LAP
+==================================================
+1. De mo tren may bat ky (co Python): chay file MO_GIAO_DIEN.bat
+   - User Portal (Sinh vien): http://127.0.0.1:8080/user.html
+   - Admin Portal (Quan tri): http://127.0.0.1:8080/admin.html
+   - 3D Legal World:          http://127.0.0.1:8080/index.html
+
+2. De tao link cong khai cho nguoi khac xem qua Internet:
+   - Keo tha thu muc dist_package/ vao https://app.netlify.com/drop
+     hoac day len nhanh gh-pages cua GitHub Pages.
+   - Sau do gui link /user.html (Sinh vien) va /admin.html (Admin).

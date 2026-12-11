@@ -17,7 +17,7 @@ window.LegalApp = window.LegalApp || {};
 
   const IS_GITHUB_PAGES =
     typeof window !== 'undefined' &&
-    (window.location.hostname.endsWith('github.io') || window.location.protocol === 'file:');
+    (Boolean(window.LEGAL_AI_STATIC_BUNDLE) || window.location.hostname.endsWith('github.io') || window.location.protocol === 'file:');
 
   (function initApiBaseFromUrl() {
     try {
@@ -98,18 +98,46 @@ window.LegalApp = window.LegalApp || {};
 
   ns.statusBadge = function statusBadge(status) {
     const s = String(status || 'UNVERIFIED').toUpperCase();
-    if (['PASS', 'COMPLETED', 'ONLINE', 'SYNCED', 'PASSED'].includes(s)) {
-      const map = { PASS: 'Đã xác minh (PASS)', COMPLETED: 'Hoàn tất', ONLINE: 'Hoạt động', SYNCED: 'Đã đồng bộ', PASSED: 'Đạt (PASS)' };
+    if (['PASS', 'COMPLETED', 'ONLINE', 'SYNCED', 'PASSED', 'ACTIVE', 'SUCCESS'].includes(s)) {
+      const map = {
+        PASS: 'Đã xác minh (PASS)',
+        COMPLETED: 'Hoàn tất',
+        ONLINE: 'Hoạt động',
+        SYNCED: 'Đã đồng bộ',
+        PASSED: 'Đạt (PASS)',
+        ACTIVE: 'ACTIVE (Đang dùng)',
+        SUCCESS: 'Thành công',
+      };
       return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold badge-pass">${map[s] || s}</span>`;
     }
     if (['FAIL', 'ERROR', 'OFFLINE', 'FAILED'].includes(s)) {
-      const map = { FAIL: 'Không hợp lệ (FAIL)', ERROR: 'Lỗi xử lý', OFFLINE: 'Ngoại tuyến', FAILED: 'Lỗi đồng bộ' };
+      const map = {
+        FAIL: 'Không hợp lệ (FAIL)',
+        ERROR: 'Lỗi xử lý',
+        OFFLINE: 'Ngoại tuyến',
+        FAILED: 'FAILED (Lỗi xử lý)',
+      };
       return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold badge-fail">${map[s] || s}</span>`;
     }
-    if (s === 'DEMO') {
-      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold badge-blue">DEMO</span>`;
+    if (['SUPERSEDED', 'ARCHIVED', 'SKIPPED'].includes(s)) {
+      const map = {
+        SUPERSEDED: 'SUPERSEDED (Đã thay thế)',
+        ARCHIVED: 'ARCHIVED (Lưu trữ)',
+        SKIPPED: 'Bỏ qua (Trùng)',
+      };
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold badge-slate">${map[s] || s}</span>`;
     }
-    const map = { UNVERIFIED: 'Chưa đủ bằng chứng', WARNING: 'Cảnh báo', PENDING: 'Chờ xử lý', NOT_CONFIGURED: 'Chưa cấu hình' };
+    if (s === 'DEMO' || s === 'PROCESSING') {
+      const map = { DEMO: 'DEMO', PROCESSING: 'PROCESSING (Đang xử lý)' };
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold badge-blue">${map[s] || s}</span>`;
+    }
+    const map = {
+      UNVERIFIED: 'Chưa đủ bằng chứng',
+      NEEDS_REVIEW: 'Cần kiểm tra thêm (NEEDS_REVIEW)',
+      WARNING: 'Cảnh báo',
+      PENDING: 'PENDING (Chờ xử lý)',
+      NOT_CONFIGURED: 'Chưa cấu hình',
+    };
     return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold badge-warn">${map[s] || status}</span>`;
   };
 
@@ -1179,6 +1207,248 @@ window.LegalApp = window.LegalApp || {};
     }
 
     // --- Admin Portal (RBAC enforced) ---
+    // --- Software Version & Releases ---
+    if (p === '/api/version') {
+      const releases = await handleStaticPreviewApi('/api/version/releases', { method: 'GET' });
+      return {
+        software_version: '1.0.0',
+        semantic_version_scheme: 'MAJOR.MINOR.PATCH',
+        git_branch: 'main',
+        git_commit: 'v1.0.0',
+        git_tags: ['v1.0.0', 'v0.9.0', 'v0.5.0'],
+        current_release: releases[0] || null,
+        total_releases: releases.length,
+        note: 'Phiên bản phần mềm (Software Version) hoàn toàn độc lập với phiên bản dữ liệu văn bản pháp luật (Data Version).',
+      };
+    }
+
+    if (p === '/api/version/releases') {
+      const customRels = storeGet('software_releases', []);
+      return [
+        ...customRels,
+        {
+          id: 'REL-1.0.0',
+          version: '1.0.0',
+          git_tag: 'v1.0.0',
+          release_date: '2026-12-01',
+          title: 'Bản phát hành hoàn chỉnh đầu tiên (Release 1.0.0)',
+          summary: 'Hoàn thiện hệ thống Quản lý Phiên bản Dữ liệu bất biến (Data Versioning), RAG theo phiên bản & thời điểm hiệu lực, cấu trúc câu trả lời 6 phần và 10 phân hệ quản trị Admin.',
+          new_features: [
+            'Hệ thống Data Versioning bất biến (Version 1, Version 2...) với trạng thái PENDING/PROCESSING/ACTIVE/SUPERSEDED/FAILED/ARCHIVED.',
+            'So sánh Diff giữa các phiên bản và khôi phục (Rollback) không xóa phiên bản mới.',
+            'Truy xuất RAG lọc theo phiên bản ACTIVE và thời điểm hiệu lực pháp lý (as_of_date).',
+            'Quản lý Phiên bản Phần mềm SemVer 1.0.0 tách biệt với Phiên bản Dữ liệu.',
+          ],
+          bug_fixes: [
+            'Chặn ghi đè tệp gốc khi cập nhật tài liệu.',
+            'Khóa chặt phân quyền RBAC và cô lập lịch sử tra cứu theo tài khoản.',
+          ],
+          breaking_changes: [],
+          previous_version: '0.9.0',
+          is_current: customRels.length === 0,
+          created_by: 'Nhóm phát triển Legal AI',
+          created_at: '2026-12-01T15:00:00Z',
+        },
+        {
+          id: 'REL-0.9.0',
+          version: '0.9.0',
+          git_tag: 'v0.9.0',
+          release_date: '2026-11-27',
+          title: 'Multi-Agent, Citation Validator 6 tiêu chí & Hai cổng User/Admin',
+          summary: 'Điều phối LangGraph Agent, Self-Correction, JWT/RBAC và tự động chuyển đổi thư mục văn bản.',
+          new_features: ['Citation Validator 6 tiêu chí', 'Xác thực JWT & RBAC', 'Bộ chuyển đổi .doc/.docx/.pdf'],
+          bug_fixes: ['Đồng bộ nền Qdrant & SQLite WAL'],
+          breaking_changes: [],
+          previous_version: '0.5.0',
+          is_current: false,
+          created_by: 'Nhóm phát triển Legal AI',
+          created_at: '2026-11-27T10:00:00Z',
+        },
+      ];
+    }
+
+    if (p === '/api/version/changelog') {
+      const txt = await fetch('./CHANGELOG.md').then((r) => (r.ok ? r.text() : '')).catch(() => '');
+      return {
+        software_version: '1.0.0',
+        changelog_markdown: txt || '# CHANGELOG\n\n## [1.0.0] - 2026-12-01\n- Bản phát hành chính thức đầu tiên.',
+        git_recent_commits: [
+          { hash: 'v1.0.0', date: '2026-12-01', message: 'release: v1.0.0 immutable data versioning, RBAC & full portals' },
+          { hash: 'e3e9162', date: '2026-12-01', message: 'feat(ui): add public presentation video player page' },
+          { hash: 'e2f15b7', date: '2026-11-30', message: 'feat: standalone zero-server legal RAG engine for GitHub Pages' },
+        ],
+      };
+    }
+
+    if (p === '/api/admin/releases' && method === 'POST') {
+      requireStandaloneAdmin();
+      const customRels = storeGet('software_releases', []);
+      const item = {
+        id: 'REL-' + body.version,
+        version: body.version,
+        git_tag: 'v' + body.version,
+        release_date: body.release_date,
+        title: body.title,
+        summary: body.summary || '',
+        new_features: body.new_features || [],
+        bug_fixes: body.bug_fixes || [],
+        breaking_changes: body.breaking_changes || [],
+        previous_version: '1.0.0',
+        is_current: Boolean(body.set_as_current),
+        created_by: 'admin',
+        created_at: new Date().toISOString(),
+      };
+      customRels.unshift(item);
+      storeSet('software_releases', customRels);
+      pushActivity('create_software_release', 'software_version', `Tạo Release v${body.version}`);
+      return item;
+    }
+
+    // --- Standalone Data Versioning Endpoints ---
+    if (p === '/api/legal-documents/upload' && method === 'POST') {
+      requireStandaloneAdmin();
+      const fd = options.body;
+      const f = fd && typeof fd.get === 'function' ? fd.get('file') : null;
+      if (!f) throw new Error('Vui lòng chọn tệp văn bản.');
+      const txt = await f.text();
+      const targetDocId = fd.get('target_document_id') || '';
+      const title = fd.get('title') || f.name.replace(/\.[^.]+$/, '');
+      const created = await handleStaticPreviewApi('/api/legal-documents/create', {
+        method: 'POST',
+        body: JSON.stringify({
+          filename: f.name,
+          title,
+          document_number: fd.get('document_number') || null,
+          document_type: fd.get('document_type') || null,
+          issuing_authority: fd.get('issuing_authority') || null,
+          issue_date: fd.get('issue_date') || null,
+          effective_date: fd.get('effective_date') || null,
+          expiry_date: fd.get('expiry_date') || null,
+          status: fd.get('status') || null,
+          change_note: fd.get('change_note') || '',
+          target_document_id: targetDocId || null,
+          content: txt,
+        }),
+      });
+      return { ...created, version_id: `${created.document_id}-V001`, version_number: 1, version_status: 'ACTIVE' };
+    }
+
+    if (p.match(/^\/api\/legal-documents\/[^/]+\/versions$/) && method === 'GET') {
+      const docId = decodeURIComponent(p.split('/')[3]);
+      const docs = await getDocsMeta();
+      const doc = docs.find((d) => d.document_id === docId);
+      if (!doc) throw new Error('Không tìm thấy tài liệu.');
+      const localVers = storeGet('doc_versions', {})[docId] || [
+        {
+          version_id: `${docId}-V001`,
+          document_id: docId,
+          version_number: 1,
+          version_label: 'Version 1',
+          status: 'ACTIVE',
+          file_name: (doc.file_path || `${docId}.txt`).split('/').pop(),
+          storage_path: doc.file_path || '',
+          checksum: doc.checksum || docId,
+          file_size_bytes: (doc.chunk_count || 1) * 420,
+          title: doc.title,
+          document_number: doc.document_number,
+          document_type: doc.document_type,
+          issuing_authority: doc.issuing_authority,
+          issue_date: doc.issue_date,
+          effective_date: doc.effective_date,
+          expiry_date: doc.expiry_date,
+          legal_status: doc.status,
+          change_note: 'Khởi tạo Version 1 bất biến từ kho dữ liệu gốc',
+          change_summary: { initial_chunks: doc.chunk_count },
+          chunk_count: doc.chunk_count || 0,
+          qdrant_sync_status: 'synced',
+          qdrant_synced_chunks: doc.chunk_count || 0,
+          uploaded_by_name: doc.uploaded_by || 'system',
+          created_at: doc.ingestion_date || new Date().toISOString(),
+          activated_at: doc.ingestion_date || new Date().toISOString(),
+        },
+      ];
+      return {
+        document_id: docId,
+        document_title: doc.title,
+        document_number: doc.document_number,
+        current_version_id: localVers[0].version_id,
+        current_version_number: localVers[0].version_number,
+        total_versions: localVers.length,
+        items: localVers,
+      };
+    }
+
+    if (p.match(/^\/api\/legal-documents\/[^/]+\/legal-status$/) && method === 'PUT') {
+      requireStandaloneAdmin();
+      const docId = decodeURIComponent(p.split('/')[3]);
+      const edits = storeGet('doc_edits', {});
+      edits[docId] = {
+        ...(edits[docId] || {}),
+        status: body.legal_status,
+        ...(body.effective_date ? { effective_date: body.effective_date } : {}),
+        ...(body.expiry_date ? { expiry_date: body.expiry_date } : {}),
+      };
+      storeSet('doc_edits', edits);
+      _cache.docsMeta = null;
+      pushActivity('update_legal_status', `legal_document:${docId}`, `Đổi trạng thái pháp lý sang ${body.legal_status}`);
+      const metas = await getDocsMeta();
+      return metas.find((d) => d.document_id === docId);
+    }
+
+    if (p === '/api/admin/versions') {
+      requireStandaloneAdmin();
+      const docs = await getDocsMeta();
+      return docs.map((doc) => ({
+        version_id: doc.current_version_id || `${doc.document_id}-V001`,
+        document_id: doc.document_id,
+        version_number: doc.current_version_number || 1,
+        version_label: doc.version || `Version ${doc.current_version_number || 1}`,
+        status: 'ACTIVE',
+        file_name: (doc.file_path || '').split('/').pop(),
+        storage_path: doc.file_path || '',
+        checksum: doc.checksum || '',
+        file_size_bytes: (doc.chunk_count || 1) * 420,
+        title: doc.title,
+        document_number: doc.document_number,
+        document_type: doc.document_type,
+        issuing_authority: doc.issuing_authority,
+        issue_date: doc.issue_date,
+        effective_date: doc.effective_date,
+        expiry_date: doc.expiry_date,
+        legal_status: doc.status,
+        change_note: 'Phiên bản đang kích hoạt (ACTIVE)',
+        chunk_count: doc.chunk_count || 0,
+        qdrant_sync_status: 'synced',
+        qdrant_synced_chunks: doc.chunk_count || 0,
+        uploaded_by_name: doc.uploaded_by || 'system',
+        created_at: doc.ingestion_date || new Date().toISOString(),
+      }));
+    }
+
+    if (p === '/api/admin/update-history') {
+      requireStandaloneAdmin();
+      const docs = await getDocsMeta();
+      return docs.map((d) => ({
+        id: 'LOG-' + d.document_id,
+        file_path: d.file_path,
+        document_id: d.document_id,
+        version_id: d.current_version_id || `${d.document_id}-V001`,
+        actor_username: d.uploaded_by || 'system',
+        action: 'ingested',
+        status: 'success',
+        message: `Đã nạp và kích hoạt Version 1 cho '${d.title}' (${d.chunk_count} chunks).`,
+        checksum: d.checksum,
+        chunk_count: d.chunk_count,
+        created_at: d.ingestion_date,
+      }));
+    }
+
+    if (p === '/api/history' && method === 'DELETE') {
+      const cnt = storeGet('history', []).length;
+      storeSet('history', []);
+      return { status: 'cleared', deleted_count: cnt };
+    }
+
     if (p === '/api/admin/dashboard') {
       requireStandaloneAdmin();
       const docs = await getDocsMeta();
@@ -1189,23 +1459,33 @@ window.LegalApp = window.LegalApp || {};
       const totalChunks = docs.reduce((s, d) => s + (d.chunk_count || 0), 0);
       return {
         app_mode: cfg.app_mode,
+        software_version: '1.0.0',
         total_documents: docs.length,
+        total_versions: docs.reduce((s, d) => s + (d.version_count || 1), 0),
+        active_documents: docs.length,
+        processing_documents: 0,
         ingested_synced_documents: docs.length,
         failed_documents: 0,
         total_chunks: totalChunks,
         total_queries: hist.length,
+        successful_queries_count: hist.length,
         total_users: users.length,
         total_citations_checked: cits.length,
         citation_pass_count: cits.filter((c) => c.validation_status === 'PASS').length,
         citation_fail_count: cits.filter((c) => c.validation_status === 'FAIL').length,
         citation_unverified_count: cits.filter((c) => c.validation_status === 'UNVERIFIED').length,
+        citation_pass_rate: null,
+        avg_response_time_ms: hist.length ? Math.round(hist.reduce((s, h) => s + (h.processing_time_ms || 0), 0) / hist.length) : null,
+        error_count: ag.filter((a) => Boolean(a.error_message)).length,
         self_correction_count: ag.filter((a) => a.self_correction_attempts > 0).length,
-        backend_status: { name: 'Web Engine (Zero-Server)', status: 'online', detail: 'Đang chạy độc lập trực tiếp trên GitHub Pages' },
+        queries_over_time: [],
+        backend_status: { name: 'Web Engine (Zero-Server)', status: 'online', detail: 'Đang chạy độc lập trực tiếp trên GitHub Pages (v1.0.0)' },
         database_status: { name: 'Storage Layer', status: 'online', detail: 'Static Legal Snapshot + Browser localStorage' },
-        qdrant_status: { name: 'Kho Vector / Index', status: 'online', detail: `${docs.length} văn bản thật · ${totalChunks.toLocaleString('vi-VN')} chunks sẵn sàng` },
+        qdrant_status: { name: 'Kho Vector / Index', status: 'online', detail: `${docs.length} văn bản thật · ${totalChunks.toLocaleString('vi-VN')} chunks ACTIVE` },
         llm_status: { name: 'Extractive Legal Engine', status: 'online', detail: 'Bám sát 100% nguyên văn điều luật gốc' },
+        agent_rag_status: { name: 'Agent & RAG Pipeline', status: 'online', detail: 'Đa truy vấn trên các phiên bản ACTIVE + Citation Validator 6 tiêu chí' },
         recent_queries: hist.slice(0, 6).map((h) => ({ id: h.request_id, question: h.question, citation_status: h.citation_status, processing_time_ms: h.processing_time_ms, created_at: h.created_at })),
-        recent_ingestion_logs: docs.slice(0, 6).map((d) => ({ id: d.document_id, file_path: d.file_path, status: 'success', message: `Đã nạp sẵn '${d.title}' (${d.chunk_count} chunks).`, created_at: d.ingestion_date })),
+        recent_ingestion_logs: docs.slice(0, 6).map((d) => ({ id: d.document_id, file_path: d.file_path, actor_username: 'system', action: 'ingested', status: 'success', message: `Đã nạp sẵn '${d.title}' (${d.chunk_count} chunks).`, created_at: d.ingestion_date })),
       };
     }
 
@@ -1255,6 +1535,47 @@ window.LegalApp = window.LegalApp || {};
     if (p === '/api/admin/test-results') {
       requireStandaloneAdmin();
       return await getTestReportsData();
+    }
+    if (p === '/api/admin/queries') {
+      requireStandaloneAdmin();
+      const hist = storeGet('history', []);
+      return hist.map((h) => ({
+        id: h.request_id,
+        conversation_id: h.conversation_id || null,
+        user_id: null,
+        username: 'Static User',
+        question: h.question,
+        answer_preview: String(h.answer || '').slice(0, 160),
+        citation_status: h.citation_status || 'UNVERIFIED',
+        citations_count: (h.citations || []).length,
+        self_correction_performed: Boolean(h.self_correction?.performed),
+        self_correction_attempts: Number(h.self_correction?.attempts || 0),
+        overall_status: h.citation_status || 'UNVERIFIED',
+        llm_model: 'Extractive Legal Engine (Static)',
+        error_message: null,
+        is_mock: Boolean(h.is_mock),
+        app_mode: h.app_mode || 'live',
+        processing_time_ms: h.processing_time_ms || 0,
+        created_at: h.created_at,
+      }));
+    }
+    if (p.startsWith('/api/admin/queries/')) {
+      requireStandaloneAdmin();
+      const reqId = decodeURIComponent(p.split('/')[4] || '');
+      const hist = storeGet('history', []);
+      const found = hist.find((h) => h.request_id === reqId);
+      if (!found) throw new Error('Không tìm thấy phiên tra cứu.');
+      return {
+        request_id: reqId,
+        user_id: null,
+        username: 'Static User',
+        llm_model: 'Extractive Legal Engine (Static)',
+        llm_status: 'completed',
+        error_message: null,
+        agent_overall_status: found.citation_status || 'UNVERIFIED',
+        chat: found,
+        citation_records: [],
+      };
     }
 
     if (p === '/api/evaluation/results' || p === '/api/evaluation/run') {
